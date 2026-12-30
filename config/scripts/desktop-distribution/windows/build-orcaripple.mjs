@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { open } from 'node:fs/promises'
 import { basename, join, resolve } from 'node:path'
+import { resolvePinnedBunExecutable } from '../../tool-invocation/pinned-bun-executable.mjs'
 import { resolvePnpmCliInvocation } from '../../tool-invocation/pnpm-cli-invocation.mjs'
 
 const root = resolve(import.meta.dirname, '../../../..')
@@ -95,6 +96,8 @@ function build() {
   }
   pnpm('install', '--frozen-lockfile')
   pnpm('-C', 'mobile', 'install', '--frozen-lockfile')
+  // spawnSync needs the executable, not the npm .cmd shim on Windows.
+  env.ORCAD_BUN_EXECUTABLE ||= resolvePinnedBunExecutable(root) || 'bun'
   pnpm('run', 'build:native')
   pnpm('run', 'build:desktop:ci')
   pnpm(
