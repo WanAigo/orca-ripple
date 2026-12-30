@@ -1,3 +1,4 @@
+const { verifyInstallerIcons } = require('../verify-desktop-icons.cjs')
 const { execFileSync } = require('node:child_process')
 const { basename, resolve } = require('node:path')
 const {
@@ -178,6 +179,7 @@ async function verifyWindowsInstallerArchive(installerPath, options = {}) {
     checkedTemplatePaths = expectedPaths.length
   }
 
+  verifyInstallerIcons(installerPath, sevenZa)
   const templateNote =
     checkedTemplatePaths > 0 ? ` and ${checkedTemplatePaths} orcad-template path(s)` : ''
   console.log(

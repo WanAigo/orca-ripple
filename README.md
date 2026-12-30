@@ -2,7 +2,9 @@
 
 OrcaRipple 是基于 [Orca](https://github.com/stablyai/orca) 的独立社区分支。我们在日常开发中经常需要补充一段需求、调整发给智能体的指令，或者换一台电脑继续工作。除了改进聊天输入和本地备份，OrcaRipple 还会从本人反复提出的纠正和偏好中整理工作规则，由你决定哪些值得沿用。
 
-**当前发布进度**　这里提供桌面开发源码、构建说明与许可。尚无通过本分支验收的公开安装包。本分支用独立绘制的图形、角色、引导示意图和合成音效替换了上游媒体。
+**[OrcaRipple 1.4.327-fe403370](https://github.com/wangshuhang74/orca-ripple/releases/tag/v1.4.327-fe403370)**　[Windows x64 安装包](https://github.com/wangshuhang74/orca-ripple/releases/download/v1.4.327-fe403370/OrcaRipple-1.4.327-fe403370-windows-x64-setup.exe) · [macOS Apple 芯片安装包](https://github.com/wangshuhang74/orca-ripple/releases/download/v1.4.327-fe403370/OrcaRipple-1.4.327-fe403370-macos-arm64.dmg) · [所有版本](https://github.com/wangshuhang74/orca-ripple/releases)
+
+本次修复了 Windows 仅安装 Codex 桌面版时，智能续写、提示词增强和跟随模型测速可能找不到 Codex 的问题。macOS 应用菜单显示 OrcaRipple，菜单栏使用单色鲸鱼图标。两端的应用图标沿用上游鲸鱼轮廓并加入两道细涟漪。
 
 上游由 **stablyai** 维护，基线为 [v1.4.327](https://github.com/stablyai/orca/tree/v1.4.327)，对应提交 [`34283ef696c52425cdcc9b72a966585890ca8aef`](https://github.com/stablyai/orca/commit/34283ef696c52425cdcc9b72a966585890ca8aef)。本分支由 [wwsh704](https://gitee.com/wwsh704) 独立维护，与上游团队无官方隶属关系，版本、支持和发布由本项目负责。
 
@@ -94,9 +96,10 @@ OrcaRipple 是基于 [Orca](https://github.com/stablyai/orca) 的独立社区分
 
 ## 安装与升级
 
-发布后请从本仓库的 [Releases](https://gitee.com/wwsh704/orca-ripple/releases) 选择对应系统和架构。上游版本号仅标记来源，安装以 OrcaRipple 发布页的版本、签名状态和验证记录为准。
+从 [GitHub Releases](https://github.com/wangshuhang74/orca-ripple/releases/tag/v1.4.327-fe403370) 下载完整安装包和对应的校验文件（[Windows SHA-256](https://github.com/wangshuhang74/orca-ripple/releases/download/v1.4.327-fe403370/OrcaRipple-1.4.327-fe403370-windows-x64-setup.exe.sha256) · [macOS SHA-256](https://github.com/wangshuhang74/orca-ripple/releases/download/v1.4.327-fe403370/OrcaRipple-1.4.327-fe403370-macos-arm64.dmg.sha256)）。应用内部版本仍为 1.4.327，文件名中的 `fe403370` 用于区分此次构建。升级前先备份，等待任务完成并退出旧版。
 
-若提供分卷，下载同一版本、同一架构的全部分卷，先逐卷核对 SHA256，按该版本说明依次合并，再校验完整安装包。macOS 可用 `shasum -a 256 文件名`，Windows PowerShell 可用 `Get-FileHash -Algorithm SHA256 文件名`。校验通过后，macOS 打开 DMG 并将 OrcaRipple 拖入「应用程序」，Windows 运行对应的 x64 安装程序。
+- Windows x64：在 PowerShell 中运行 `Get-FileHash -Algorithm SHA256 文件名`。核对一致后运行 EXE，按向导安装。安装包未签名。
+- macOS Apple 芯片：在下载目录运行 `shasum -a 256 -c OrcaRipple-1.4.327-fe403370-macos-arm64.dmg.sha256`。校验通过后打开 DMG，将 OrcaRipple 拖入「应用程序」。应用使用本地 ad hoc 签名，未经 Apple 公证。
 
 升级前先备份并退出应用，核对发行说明中的数据格式和迁移要求。只替换同名的 OrcaRipple，保留原版 Orca 和原始数据，确认历史可正常打开后再清理旧副本。
 
@@ -139,12 +142,12 @@ node config/scripts/desktop-distribution/macos/build-mac-local.mjs dmg --arm64
 
 本地 Mac 构建沿用 `OrcaPlus.app` 的内部名称和数据目录，界面显示为 OrcaRipple。已安装开发版的用户请先备份，在隔离的测试账户中验证。Windows x64 用户可双击 `config\build-OrcaRipple-x64.cmd` 或运行 `pnpm run build:win:x64`，在构建目录用 `pnpm run verify:win:x64` 复验。Windows 启动器和智能体钩子要求 Windows 主机编译。详见 [Windows 构建与验收](docs/readme/OrcaRipple-Windows.md)。
 
-| 范围                    | 当前证据                                                                                                    | 待验证                                                   |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| macOS Apple Silicon     | 前一开发基线已在 Mac 安装并合并数据，上一公开候选版已完成 arm64 验收镜像与合成历史查询验证                  | 安装、升级、签名及公证验证                               |
-| Windows x64             | 应用与 CLI 身份、安装器、备份入口和构建脚本已适配，已检查配置                                               | Windows 原生构建、安装卸载、终端、快捷键、凭据和备份恢复 |
-| Mac 与 Windows 双向迁移 | Mac 上使用合成 Windows 档案验证跨盘路径、项目冲突、历史去重、补全、分叉、重复导入及回滚，反向已检查路径转换 | Windows 落盘、两机互导与原生索引                         |
-| 其他架构及 Linux        | 上游存在相应平台支持                                                                                        | 本分支尚未验收                                           |
+| 范围                    | 当前证据                                                                                                    | 待验证                           |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| macOS Apple Silicon     | 已验证 DMG、应用签名、进程启动、图标与菜单名称资源                                                          | Apple 公证、不同系统下菜单栏显示 |
+| Windows x64             | 已验证安装包内容、应用图标与写作服务，用户在 Windows 实机确认修复有效                                       | 更多系统版本、快捷键、备份恢复   |
+| Mac 与 Windows 双向迁移 | Mac 上使用合成 Windows 档案验证跨盘路径、项目冲突、历史去重、补全、分叉、重复导入及回滚，反向已检查路径转换 | Windows 落盘、两机互导与原生索引 |
+| 其他架构及 Linux        | 上游存在相应平台支持                                                                                        | 本分支尚未验收                   |
 
 ## 上游更新与反馈
 
@@ -156,4 +159,4 @@ node config/scripts/desktop-distribution/macos/build-mac-local.mjs dmg --arm64
 
 Orca 上游版权声明为 `Copyright (c) 2026 Lovecast Inc.`。仓库根目录保留 [MPL-2.0](LICENSE)。既有 Orca 代码和已按 MIT 授权的分支修改保留 [MIT 许可](LICENSE-Orca)，再分发时请保留版权与许可全文。工作模式参考 Lauren Tan 的 [pstack](https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/pstack)，附[原始 MIT 许可](LICENSE-pstack)。
 
-公开版图标由本分支独立绘制，以黑白金属圆珠和同心涟漪为主体，提供[深色](resources/icon-source/orcaripple-dark.svg)和[浅色](resources/icon-source/orcaripple-light.svg)矢量源文件，采用 [MIT 许可](LICENSE-Orca)。部分资源路径保留上游命名，以兼容既有设置。各商标与品牌权利归原权利人所有。详见 [NOTICE](NOTICE) 和 [第三方许可清单](THIRD_PARTY_NOTICES.md)。
+macOS 和 Windows 默认图标沿用上游 [Orca](https://github.com/stablyai/orca/blob/v1.4.327/resources/logo.svg) 的鲸鱼轮廓，在下方加入两道细涟漪。矢量源文件提供[深色](resources/icon-source/orcaripple-dark.svg)和[浅色](resources/icon-source/orcaripple-light.svg)版本。部分资源路径保留上游命名，以兼容既有设置。各商标与品牌权利归原权利人所有。详见 [NOTICE](NOTICE) 和 [第三方许可清单](THIRD_PARTY_NOTICES.md)。

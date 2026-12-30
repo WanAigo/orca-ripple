@@ -137,6 +137,7 @@ const {
   buildElectronBuilderExtraMetadata,
   isWindowsElectronBuilderTarget
 } = require('./scripts/desktop-distribution/windows/windows-pe-short-version.cjs')
+const { verifyPackagedIcons } = require('./scripts/desktop-distribution/verify-desktop-icons.cjs')
 const {
   verifyWindowsInstallerArchive
 } = require('./scripts/desktop-distribution/windows/verify-windows-installer-archive.cjs')
@@ -656,6 +657,9 @@ module.exports = {
     if (!existsSync(resourcesDir)) {
       throw new Error(`Missing packaged resources directory: ${resourcesDir}`)
     }
+    if (context.electronPlatformName === 'darwin' || context.electronPlatformName === 'win32') {
+      verifyPackagedIcons(resourcesDir, context.electronPlatformName)
+    }
     // FpmTarget replaces this with deb/rpm while building those artifacts from the shared app tree.
     if (context.electronPlatformName === 'linux') {
       writeFileSync(join(resourcesDir, 'package-type'), 'AppImage')
@@ -1055,6 +1059,8 @@ module.exports = {
       browserRelayResource,
       worktreeCowCloneExtraResource,
       ...createPlatformRustHelperResources('darwin'),
+      // Localize the macOS menu title while retaining the raw bundle and Keychain identity.
+      { from: 'resources/build/InfoPlist.strings', to: 'en.lproj/InfoPlist.strings' },
       ...createPackagedRuntimeNodeModuleResources('darwin'),
       {
         from: 'resources/darwin/bin/orca',

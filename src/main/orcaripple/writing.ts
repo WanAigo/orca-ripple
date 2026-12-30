@@ -11,7 +11,7 @@ import {
   type Request
 } from '../../shared/orcaripple'
 import { candidates, readStream, type Stream } from './prediction'
-import { isolatedCodex, closeIdle } from './isolated'
+import { isolatedCodex, closeIdle, WritingCodexError } from './isolated'
 
 type Saved = {
   templates?: WritingTemplate[]
@@ -278,7 +278,7 @@ export async function generate(
       return []
     }
     if (follow && !request.model) {
-      throw new Error('当前会话不支持无历史推理，请配置独立模型。')
+      throw new WritingCodexError('当前会话不支持无历史推理，请配置独立模型。')
     }
 
     const { prompt, review } = instruction(request, saved.settings)
@@ -322,9 +322,12 @@ export async function generate(
       return [text]
     }
     return candidates(text, request.draft)
-  } catch {
+  } catch (error) {
     if (job.signal.aborted) {
       return []
+    }
+    if (!timeout.aborted && error instanceof WritingCodexError) {
+      throw error
     }
     throw new Error(
       timeout.aborted

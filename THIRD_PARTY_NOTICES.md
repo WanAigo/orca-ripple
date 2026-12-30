@@ -1,6 +1,6 @@
 # OrcaRipple 第三方许可与分发范围
 
-当前仓库提供桌面源码、独立绘制的标识及许可。下列清单同时列出开发树中发现的组件，便于核对后续源码和安装包。各平台实际包含的文件以对应发行版的清单为准。
+当前仓库提供桌面源码、桌面标识及许可。下列清单同时列出开发树中发现的组件，便于核对后续源码和安装包。各平台实际包含的文件以对应发行版的清单为准。
 
 ## 随文档提供的许可
 
@@ -11,7 +11,7 @@
 
 ## 标识、图标与媒体
 
-- **OrcaRipple 标识**。wwsh704，2026，MIT。公开版使用独立绘制的圆珠与同心涟漪。上游 [Orca 标识](https://github.com/stablyai/orca/blob/v1.4.327/resources/logo.svg) 仅用于说明项目来源。名称、商标和服务条款分别由权利人管理。
+- **OrcaRipple 桌面图标**沿用上游 [Orca 标识](https://github.com/stablyai/orca/blob/v1.4.327/resources/logo.svg) 的鲸鱼轮廓，OrcaRipple 在其下方加入两道细涟漪。名称、商标和服务条款分别由权利人管理。
 - **界面图标**。Lucide React 0.577.0 的许可文件包含 Lucide Contributors 的 ISC 和 Cole Bemis 的 Feather MIT 声明，两部分均需保留。见 [Lucide 许可](https://github.com/lucide-icons/lucide/blob/0.577.0/LICENSE)。
 - **替代媒体**。wwsh704，2026，MIT。本分支自行生成 235 项替代资源，包括字母标记、机器人头像、装饰图形、引导示意动画及 9 项短提示音。保留文件名与服务名称用于兼容和识别。原版对应媒体未随仓库提供，其他代码中涉及各服务的名称、图形及商标归其权利人所有。
 

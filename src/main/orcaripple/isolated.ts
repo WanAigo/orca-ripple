@@ -3,6 +3,16 @@ import { spawnProcess } from '@orca/process-host'
 import { createInterface } from 'node:readline'
 import { tmpdir } from 'node:os'
 import { processEnvWithoutAgentSession } from '../../shared/agent-launch/startup/parent-agent-session-env'
+import { resolveCodexCommandForSpawn } from '../codex-cli/command'
+import { withCliRuntimeOnPathAsync } from '#shared/shell/command-resolution/node-cli-command-async-resolution'
+
+export class WritingCodexError extends Error {}
+
+function launchError(stage: string, error: NodeJS.ErrnoException): WritingCodexError {
+  const code = error.code && /^[A-Z0-9_]+$/.test(error.code) ? error.code : 'UNKNOWN'
+  const errno = typeof error.errno === 'number' ? ` ${error.errno}` : ''
+  return new WritingCodexError(`Codex ${stage}失败（${code}${errno}），请检查本机 Codex 安装。`)
+}
 
 // Reuse only an idle transport. Every prompt owns a fresh ephemeral thread.
 let idle: { model: string; server: Server; expiry: NodeJS.Timeout } | undefined
@@ -15,11 +25,14 @@ export function closeIdle(): void {
   idle = undefined
 }
 app.once('will-quit', closeIdle)
-function startServer() {
+async function startServer(signal: AbortSignal) {
+  const program = await resolveCodexCommandForSpawn()
+  const env = await withCliRuntimeOnPathAsync(program, processEnvWithoutAgentSession(), { signal })
+  signal.throwIfAborted()
   const child = spawnProcess({
-    program: 'codex',
+    program,
     cwd: tmpdir(),
-    env: processEnvWithoutAgentSession(),
+    env,
     args: [
       'app-server',
       '-c',
@@ -42,9 +55,9 @@ function startServer() {
     effort: 'low',
     ready: false,
     onLine: (_line: string) => {},
-    stop: () => {}
+    stop: (_error?: WritingCodexError) => {}
   }
-  child.once('error', () => server.stop())
+  child.once('error', (error) => server.stop(launchError('启动', error)))
   child.once('exit', () => server.stop())
   child.stdin?.on('error', () => server.stop())
   if (child.stdout) {
@@ -52,8 +65,8 @@ function startServer() {
   }
   return server
 }
-type Server = ReturnType<typeof startServer>
-function acquire(model: string, stream: boolean): Server {
+type Server = Awaited<ReturnType<typeof startServer>>
+async function acquire(model: string, stream: boolean, signal: AbortSignal): Promise<Server> {
   if (stream && idle?.model === model) {
     clearTimeout(idle.expiry)
     const server = idle.server
@@ -62,7 +75,7 @@ function acquire(model: string, stream: boolean): Server {
       return server
     }
   }
-  return startServer()
+  return startServer(signal)
 }
 type ModelInfo = {
   id: string
@@ -78,17 +91,20 @@ function lowestEffort(data: ModelInfo[], model: string): string {
     'low'
   )
 }
-export function isolatedCodex(
+export async function isolatedCodex(
   model: string,
   prompt: string,
   signal: AbortSignal,
   stream?: (text: string) => void
 ): Promise<string> {
+  const server = await acquire(model, !!stream, signal).catch((error) => {
+    throw launchError('定位或启动', error)
+  })
   return new Promise((resolve, reject) => {
-    const server = acquire(model, !!stream)
     const { child } = server
+    let threadId = ''
     let ended = false
-    function finish(text?: string): void {
+    function finish(text?: string, error?: WritingCodexError): void {
       if (ended) {
         return
       }
@@ -106,13 +122,18 @@ export function isolatedCodex(
       if (text) {
         resolve(text)
       } else {
-        reject(new Error('Codex 无法进行独立推理，请检查本机模型或配置独立模型。'))
+        reject(
+          error ??
+            new WritingCodexError(
+              threadId ? 'Codex 模型生成失败。' : 'Codex 临时会话初始化失败，请检查协议兼容性。'
+            )
+        )
       }
     }
     function stop(): void {
       finish()
     }
-    server.stop = stop
+    server.stop = (error) => finish(undefined, error)
     if (!child.stdout || !child.stdin || signal.aborted) {
       return stop()
     }
@@ -138,7 +159,6 @@ export function isolatedCodex(
         { ...options, developerInstructions: 'Return only the requested text. Never use tools.' },
         3
       )
-    let threadId = ''
     let result = ''
     server.onLine = (line) => {
       if (ended) {

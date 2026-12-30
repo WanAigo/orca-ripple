@@ -1,11 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <defs>
-    <linearGradient id="tile" x2="0.45" y2="1"><stop offset="0.000" stop-color="#383838"/><stop offset="0.500" stop-color="#141414"/><stop offset="1.000" stop-color="#040404"/></linearGradient>
-    <linearGradient id="edge" x2="0.25" y2="1"><stop offset="0.000" stop-color="#efefef"/><stop offset="0.500" stop-color="#717171"/><stop offset="1.000" stop-color="#272727"/></linearGradient>
-    <linearGradient id="silver" gradientUnits="userSpaceOnUse" x1="174" y1="400" x2="849" y2="769"><stop offset="0.000" stop-color="#ffffff"/><stop offset="0.167" stop-color="#bdbdbd"/><stop offset="0.333" stop-color="#f9f9f9"/><stop offset="0.500" stop-color="#8b8b8b"/><stop offset="0.667" stop-color="#f4f4f4"/><stop offset="0.833" stop-color="#b8b8b8"/><stop offset="1.000" stop-color="#ffffff"/></linearGradient>
-    <radialGradient id="pearl" cx="32%" cy="23%" r="79%"><stop offset="0.000" stop-color="#ffffff"/><stop offset="0.250" stop-color="#f8f8f8"/><stop offset="0.500" stop-color="#c7c7c7"/><stop offset="0.750" stop-color="#707070"/><stop offset="1.000" stop-color="#f0f0f0"/></radialGradient>
-  </defs>
-  <rect x="26" y="26" width="972" height="972" rx="222" fill="url(#tile)" stroke="url(#edge)" stroke-width="6"/>
-  <g fill="none" stroke="url(#silver)"><ellipse cx="512" cy="630" rx="365" ry="186" stroke-width="55"/><ellipse cx="512" cy="630" rx="240" ry="113" stroke-width="49"/><ellipse cx="512" cy="630" rx="115" ry="45" stroke-width="43"/></g>
-  <circle cx="512" cy="280" r="122" fill="url(#pearl)"/>
+ <defs>
+  <linearGradient id="tile" x2="0.18" y2="1"><stop stop-color="#232428"/><stop offset=".55" stop-color="#090a0c"/><stop offset="1" stop-color="#030405"/></linearGradient>
+  <linearGradient id="silver" x1="0.44" y1="0" x2=".52" y2="1"><stop stop-color="#ffffff"/><stop offset=".42" stop-color="#f9f9fa"/><stop offset=".82" stop-color="#9c9da0"/><stop offset="1" stop-color="#f9f9fa"/></linearGradient>
+  <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#aad6ed" stop-opacity=".42"/><stop offset=".4" stop-color="#f9f9fa"/><stop offset=".76" stop-color="#aad6ed"/><stop offset="1" stop-color="#aad6ed" stop-opacity=".52"/></linearGradient>
+ </defs>
+ <path fill="url(#tile)" stroke="#35363a" stroke-width="3" d="M512 99C715 99 785 95 853 166S925 309 925 512 929 785 858 853 715 925 512 925 239 929 171 858 99 715 99 512 95 239 166 171 309 99 512 99Z"/>
+ <path fill="url(#silver)" transform="translate(140 98) scale(2.24)" d="m 177.81311,248.33334 c 23.82304,-41.29793 40.54045,-66.84626 49.51207,-75.66667 6.81685,-6.70196 10.07373,-8.7374 20.07265,-12.54475 34.57822,-13.16655 61.04674,-26.78733 72.37222,-37.24295 9.62924,-8.88966 9.34286,-9.01142 -23.43671,-9.964 -35.71756,-1.03796 -43.72989,0.42119 -62.17546,11.323 -16.72118,9.88265 -34.20103,30.11225 -42.74704,49.47157 -2.57353,5.82985 -14.81294,44.3056 -27.96399,87.90747 -2.86036,9.48343 -3.02466,11.71633 -0.86213,11.71633 0.44382,0 7.29659,-11.25 15.22839,-25 z m -65.14644,-8.32267 C 120,239.3326 130.5,237.50979 136,235.95998 c 5.5,-1.5498 12.25,-3.13783 15,-3.52895 2.75,-0.39111 5,-0.95485 5,-1.25275 0,-0.29789 2.15135,-7.58487 4.78078,-16.19328 8.49209,-27.80201 12.21334,-40.41629 21.13747,-71.65166 4.81891,-16.86667 11.23502,-39.185 14.25802,-49.596301 5.12803,-17.66103 5.74763,-23.07037 2.64253,-23.07037 -1.84887,0 -4.07048,6.908293 -16.72243,52.000001 -21.78975,77.65896 -20.80806,74.74393 -26.84794,79.72251 -7.5925,6.25838 -25.03916,14.82524 -36.10856,17.73044 -17.0947,4.48656 -33.410599,3.86724 -53.116765,-2.01622 -18.569242,-5.54403 -23.142662,-5.80284 -33.639754,-1.9037 -5.875424,2.18242 -9.864152,5.04363 -16.716684,11.99127 -4.95,5.0187 -9.0000001,10.02884 -9.0000001,11.13364 0,1.75174 5.9276921,2.00299 46.3333351,1.96383 25.483334,-0.0247 52.333338,-0.59969 59.666668,-1.27777 z M 252.69513,104.63708 c 12.18267,-3.48651 15.77304,-7.895503 9.63821,-11.835773 -10.19296,-6.546726 -36.19849,-1.77301 -41.19436,7.561863 -1.2556,2.3461 -0.98698,3.2037 1.68353,5.375 2.69471,2.19098 4.59991,2.47691 12.53928,1.88189 5.14899,-0.3859 12.94899,-1.72824 17.33334,-2.98298 z"/>
+ <g fill="url(#wave)">
+  <path opacity=".86" d="M468 688C365 698 411 716 501 716C602 716 639 696 540 688C668 689 635 730 501 730C367 730 342 691 468 688Z"/>
+  <path opacity=".57" d="M389 680C218 714 365 750 501 750C637 750 784 714 613 680C803 704 689 762 501 762C313 762 199 704 389 680Z"/>
+ </g>
 </svg>

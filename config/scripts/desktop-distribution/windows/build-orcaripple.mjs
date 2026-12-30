@@ -4,6 +4,7 @@ import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } f
 import { open } from 'node:fs/promises'
 import { basename, join, resolve } from 'node:path'
 import { resolvePinnedBunExecutable } from '../../tool-invocation/pinned-bun-executable.mjs'
+import { verifyWindowsIcon } from '../verify-desktop-icons.cjs'
 import { resolvePnpmCliInvocation } from '../../tool-invocation/pnpm-cli-invocation.mjs'
 
 const root = resolve(import.meta.dirname, '../../../..')
@@ -154,6 +155,7 @@ async function verify(recheck) {
   if (pe.readUInt32LE(offset) !== 0x4550 || pe.readUInt16LE(offset + 4) !== 0x8664) {
     throw new Error('应用主程序并非 Windows x64 PE')
   }
+  verifyWindowsIcon(app)
   const hash = createHash('sha256')
   for await (const chunk of createReadStream(installer)) {
     hash.update(chunk)
