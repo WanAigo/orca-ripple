@@ -42,7 +42,19 @@ jobs:
           $install = Start-Process $setup.FullName -ArgumentList '/S',"/D=$target" -Wait -PassThru
           if ($install.ExitCode -ne 0) { throw "NSIS returned $($install.ExitCode)" }
           $exe = Get-Item "$target\OrcaRipple.exe"
-          if ($exe.VersionInfo.ProductVersion.Split('+')[0] -ne $version) { throw 'Unexpected product version' }
+          $pe = node -p "JSON.stringify(require('./config/scripts/desktop-distribution/windows/windows-pe-short-version.cjs').deriveWindowsShortVersionMetadata(process.argv[1]))" $version | ConvertFrom-Json
+          $product = $exe.VersionInfo.ProductVersion.Split('+')[0]
+          $asar = node -p "JSON.parse(require('@electron/asar').extractFile(process.argv[1], 'package.json')).version" "$target\resources\app.asar"
+          $keys = 'HKCU:', 'HKLM:' | ForEach-Object { "$_\Software\Microsoft\Windows\CurrentVersion\Uninstall\*" }
+          $entry = Get-ItemProperty $keys | Where-Object { $_.DisplayName -eq 'OrcaRipple' }
+          Write-Host "PE $product, app.asar $asar, DisplayVersion $($entry.DisplayVersion)"
+          if (!$pe.shortVersion -or $product -notin @($pe.shortVersion, $pe.shortVersionWindows)) { throw 'Unexpected PE version' }
+          if ($asar -ne $version -or @($entry).Count -ne 1 -or $entry.DisplayVersion -ne $version) { throw 'Unexpected installed version' }
+          Get-ChildItem "$target\resources" -Recurse -Filter package.json | ForEach-Object {
+            $pkg = Get-Content $_.FullName -Raw | ConvertFrom-Json -AsHashtable
+            if ($pkg.name -eq '@anthropic-ai/claude-agent-sdk') { throw 'Bundled Claude SDK' }
+            if ($pkg.name) { Write-Host "Dependency $($pkg.name)@$($pkg.version)" }
+          }
           $app = Start-Process $exe.FullName -PassThru
           try {
             if ($app.WaitForExit(15000)) { throw "Early exit $($app.ExitCode)" }
