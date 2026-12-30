@@ -1,7 +1,5 @@
 # OrcaRipple
 
-<img src="resources/app-icons/orcaripple-dark.png" width="88" alt="OrcaRipple 深色图标"> <img src="resources/app-icons/orcaripple-light.png" width="88" alt="OrcaRipple 浅色图标">
-
 OrcaRipple 是基于 [Orca](https://github.com/stablyai/orca) 的独立社区分支。我们在日常开发中经常需要补充一段需求、调整发给智能体的指令，或者换一台电脑继续工作。这个分支围绕这几个场景改进了聊天输入和本地备份。
 
 **当前发布进度**　这里提供桌面开发源码、构建说明与许可。尚无通过本分支验收的公开安装包。本分支用独立绘制的图形、角色、引导示意图和合成音效替换了上游媒体。
