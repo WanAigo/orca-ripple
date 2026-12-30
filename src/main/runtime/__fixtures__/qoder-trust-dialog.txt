@@ -1,0 +1,58 @@
+[8m[?u[>q[>4;?m[c[2K[0m[0m7[r8[J
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[H[?25h[?25l[?1006l[?1002l[?1004h[?2004h[?2004h[?1004h[0m
+[2G[38;5;78m [39m[4G[38;5;78m██████[39m[38G╭─[41G[38;5;78m[1mxxxx[22m[39m[46G[38;5;78m[1mfor[22m[39m[50G[38;5;78m[1mxxxxxxx[22m[39m[58G[38;5;78m[1mxxxxxxx[22m[39m[66G────────────────────────────────╮
+[2G[38;5;78m██[39m[10G[38;5;78m██[39m[38G│[40G1.[43GUse[47GAGENTS.xx[57Gxxxxx[63Gto[66Gxxxxxxxxx[76Gxxxxxxxxxxxx[98G│
+[2G[38;5;78m██[39m[6G[38;5;78m██[39m[10G[38;5;78m██[39m[14G[1mQoder[22m[20G[1mCLI[22m[24Gv1.1.64[38G│[40G2.[43G/help[49Gfor[53Gxxxx[58Gxxxxxxxxxxx[98G│
+[2G[38;5;78m██[39m[8G[38;5;78m██[39m[38G│[40G3.[43GAsk[47Gxxxxxx[54Gxxxxxxxxx,[65Gxxxx[70Gcode[75Gxx[78Grun[82Gcommands[98G│
+[2G[38;5;78m [39m[4G[38;5;78m████[39m[10G[38;5;78m██[39m[14G[1mNot[22m[18G[1mLogin[22m[24Gxxxxxx[31Gxxxx[38G│[40G4.[43Gxx[46Gxxxxxxxx[55Gfor[59Gthe[63Gxxxx[68Gxxxxxxx[98G│
+[38G╰───────────────────────────────────────────────────────────╯
+
+
+[1m Do[22m[5G[1myou[22m[9G[1mtrust[22m[15G[1mthe[22m[19G[1mxxxxx[22m[25G[1min[22m[28G[1mthis[22m[33G[1mfolder?[22m
+────────────────────────────────────────────────────────────────────────────────────────────────────
+[2Gxxxxxx[9Gxxxxxxx[17Gthis[22Gxx[25Gyour[30Gxxx[34Gproject[42Gxx[45Gxxxx[50Ga[52Gxxxxxxx[60Gxxxxxx.[68Gxxxx[73Gxxxxxxx,[82GQoder[88GCLI[92Gxxx
+[2Gread,[8Gxxxxxx,[16Gxxx[20Gxxxxxxx[28Gxxxxx[34Ghere,[40Gxxx[44Gxxxx[49Gxxxx[54Gxxxxx[60Gxxxxxxxxxxxxxx[75G(commands,[86Gxxxxx,[93GMCP
+[2Gxxxxxxx,[11Gagents,[19Gskills,[27Gsettings).
+
+[2G[1m/xxxxxxx/xxx/xxxx-qoder-xxxxx/workspace[22m
+
+[3G❯[5G1.[8GTrust[14Gfolder
+[5G2.[8Gxxx't[14Gtrust[20Gxxx[24Gexit
+
+[2G[3m↑/↓[23m[6G[3mnavigate[23m[15G[3m·[23m[17G[3mEnter[23m[23G[3mselect[23m[30G[3m·[23m[32G[3mEsc[23m[36G[3mback[23m
+[0m[>0q[c[0m[12A ● xxxxxxx: xxxx xxxxx (24-xxx) xxxxxxx[41Gnot[45Gxxxxxxxx.[55Gxxxxx[61Ga[63Gxxxxxxxx[72Gwith[77Gxxxx[82Gxxxxx[88Gxxxxxxx[96Gxxxx[1B   xxxxxx in a xxxxxx xxxxxx xxxxxxxxxx.[K[1C[1B[K[1B[1m [22m[1mD[22m[1mo[22m[1m [22m[1my[22m[1mo[22m[1mu[22m[1m [22m[1mt[22m[1mr[22m[1mu[22m[1ms[22m[1mt[22m[1m [22m[1mt[22m[1mh[22m[1me[22m[1m [22m[1mf[22m[1mi[22m[1ml[22m[1me[22m[1ms[22m[1m [22m[1mi[22m[1mn[22m[1m [22m[1mt[22m[1mh[22m[1mi[22m[1ms[22m[1m [22m[1mf[22m[1mo[22m[1ml[22m[1md[22m[1me[22m[1mr[22m[1m?[22m[K[1B────────────────────────────────────────────────────────────────────────────────────────────────────[1C[1Bxxxxxx[9Gxxxxxxx[17Gthis[22Gxx[25Gyour[30Gxxx[34Gproject[42Gxx[45Gxxxx[50Ga[52Gxxxxxxx[60Gxxxxxx.[68Gxxxx[73Gxxxxxxx,[82GQoder[88GCLI[92Gxxx[1C[1Bread, xxxxxx, xxx xxxxxxx xxxxx here, xxx[44Gxxxx[49Gxxxx[54Gxxxxx[60Gxxxxxxxxxxxxxx[75G(commands,[86Gxxxxx,[93GMCP[1C[1Bxxxxxxx,[11Gagents,[19Gskills,[27Gsettings).[2C[1B[K[1C[1B[1m/[22m[1mp[22m[1mr[22m[1mi[22m[1mv[22m[1ma[22m[1mt[22m[1me[22m[1m/[22m[1mt[22m[1mm[22m[1mp[22m[1m/[22m[1mo[22m[1mr[22m[1mc[22m[1ma[22m[1m-[22m[1mq[22m[1mo[22m[1md[22m[1me[22m[1mr[22m[1m-[22m[1mp[22m[1mr[22m[1mo[22m[1mb[22m[1me[22m[1m/[22m[1mw[22m[1mo[22m[1mr[22m[1mk[22m[1ms[22m[1mp[22m[1ma[22m[1mc[22m[1me[22m[1C[2B ❯ 1. Trust folder[K
+[5G2.[8Gxxx't[14Gtrust[20Gxxx[24Gexit
+
+[2G[3m↑/↓[23m[6G[3mnavigate[23m[15G[3m·[23m[17G[3mEnter[23m[23G[3mselect[23m[30G[3m·[23m[32G[3mEsc[23m[36G[3mback[23m
+[0m

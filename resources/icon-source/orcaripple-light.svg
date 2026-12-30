@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="tile" x2="0.45" y2="1"><stop offset="0.000" stop-color="#ffffff"/><stop offset="0.500" stop-color="#ebebeb"/><stop offset="1.000" stop-color="#d5d5d5"/></linearGradient>
+    <linearGradient id="edge" x2="0.25" y2="1"><stop offset="0.000" stop-color="#efefef"/><stop offset="0.500" stop-color="#717171"/><stop offset="1.000" stop-color="#272727"/></linearGradient>
+    <linearGradient id="silver" gradientUnits="userSpaceOnUse" x1="174" y1="400" x2="849" y2="769"><stop offset="0.000" stop-color="#080808"/><stop offset="0.167" stop-color="#424242"/><stop offset="0.333" stop-color="#050505"/><stop offset="0.500" stop-color="#707070"/><stop offset="0.667" stop-color="#101010"/><stop offset="0.833" stop-color="#323232"/><stop offset="1.000" stop-color="#070707"/></linearGradient>
+    <radialGradient id="pearl" cx="32%" cy="23%" r="79%"><stop offset="0.000" stop-color="#ffffff"/><stop offset="0.250" stop-color="#8d8d8d"/><stop offset="0.500" stop-color="#2f2f2f"/><stop offset="0.750" stop-color="#040404"/><stop offset="1.000" stop-color="#3b3b3b"/></radialGradient>
+  </defs>
+  <rect x="26" y="26" width="972" height="972" rx="222" fill="url(#tile)" stroke="url(#edge)" stroke-width="6"/>
+  <g fill="none" stroke="url(#silver)"><ellipse cx="512" cy="630" rx="365" ry="186" stroke-width="55"/><ellipse cx="512" cy="630" rx="240" ry="113" stroke-width="49"/><ellipse cx="512" cy="630" rx="115" ry="45" stroke-width="43"/></g>
+  <circle cx="512" cy="280" r="122" fill="url(#pearl)"/>
+</svg>

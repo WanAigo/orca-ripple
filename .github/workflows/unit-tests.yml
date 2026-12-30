@@ -1,0 +1,28 @@
+name: OrcaRipple isolated unit checks
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  dedicated:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch upstream compatibility fixtures
+        run: |
+          git fetch --no-tags --depth=1 https://github.com/stablyai/orca.git \
+            refs/tags/v1.4.199:refs/tags/v1.4.199 \
+            refs/tags/v1.4.304:refs/tags/v1.4.304 \
+            refs/tags/v1.4.326:refs/tags/v1.4.326
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.1
+      - run: npm install -g pnpm@12.18.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --dir src/packages/xterm/ run check:upstream-build
+      - run: pnpm --dir src/packages/xterm/ run test
+      - run: pnpm test tests/e2e/cross-version-wire/ --maxWorkers=2
+    env:
+      ORCA_BACKGROUND_LAUNCH: '1'
+      HUSKY: '0'

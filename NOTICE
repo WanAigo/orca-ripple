@@ -1,0 +1,37 @@
+OrcaRipple
+
+The repository LICENSE contains Mozilla Public License 2.0. The existing
+MIT grants and attribution in LICENSE-Orca and LICENSE-pstack are preserved.
+
+OrcaRipple is an independent community fork maintained by wwsh704.
+It is unaffiliated with the upstream Orca project and Lovecast Inc.
+
+Orca
+Upstream project: https://github.com/stablyai/orca
+Upstream maintainer: stablyai
+Base release: v1.4.327
+Base commit: 34283ef696c52425cdcc9b72a966585890ca8aef
+Copyright (c) 2026 Lovecast Inc.
+MIT License. The original notice and full terms are reproduced in LICENSE-Orca.
+
+Fork changes include chat completions, prompt editing, configurable work
+preferences, send shortcuts and encrypted local backup and import.
+
+pstack
+Copyright (c) 2026 Lauren Tan
+MIT License. See LICENSE-pstack for the original notice and full terms.
+Source: https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/pstack
+The work modes draw on Sharpen, Reframe, Correct, Automate-me and
+Prove It Works. OrcaRipple integrates these ideas into its own settings,
+review workflow and chat experience.
+
+Visual identity
+The public OrcaRipple icons use original monochrome metallic rings and a sphere.
+The fork also supplies original monograms, robot avatars, accessories,
+onboarding illustrations and synthesized notification effects.
+Copyright (c) 2026 wwsh704. Distributed under the MIT license in LICENSE-Orca.
+Legacy resource filenames are retained for compatibility. No trademark rights
+or official endorsement are granted. Third-party marks belong to their owners.
+
+Third-party components retain their respective licenses.
+See THIRD_PARTY_NOTICES.md for attribution, scope and distribution notes.
