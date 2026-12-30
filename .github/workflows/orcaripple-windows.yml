@@ -1,0 +1,64 @@
+name: OrcaRipple Windows x64
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload installer after redistribution review
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: github.repository == 'wangshuhang74/orca-ripple' && github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    timeout-minutes: 100
+    env:
+      ORCA_BACKGROUND_LAUNCH: '1'
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      RUSTUP_TOOLCHAIN: 1.101.0-x86_64-pc-windows-msvc
+      CARGO_BUILD_JOBS: '2'
+      HUSKY: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.1
+      - name: Prepare pinned tools
+        run: |
+          npm install -g pnpm@12.18.0 bun@1.5.0
+          rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal
+          bun --version
+          pnpm --version
+      - name: Build and verify NSIS and ConPTY
+        run: pnpm run build:win:x64
+      - name: Install and start in the disposable runner
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $setup = Get-Item "dist/OrcaRipple-$version-windows-x64-setup.exe"
+          $target = Join-Path $env:LOCALAPPDATA 'Programs\OrcaRipple'
+          $install = Start-Process $setup.FullName -ArgumentList '/S',"/D=$target" -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "NSIS returned $($install.ExitCode)" }
+          $exe = Get-Item "$target\OrcaRipple.exe"
+          if ($exe.VersionInfo.ProductVersion.Split('+')[0] -ne $version) { throw 'Unexpected product version' }
+          $app = Start-Process $exe.FullName -PassThru
+          try {
+            if ($app.WaitForExit(15000)) { throw "Early exit $($app.ExitCode)" }
+            $renderer = Get-CimInstance Win32_Process -Filter "ParentProcessId=$($app.Id)" |
+              Where-Object { $_.CommandLine -like '*--type=renderer*' }
+            if (!$renderer) { throw 'Renderer did not start' }
+            Get-FileHash $setup.FullName -Algorithm SHA256
+            Write-Host "Installed and started OrcaRipple $version"
+          } finally {
+            if (!$app.HasExited) { $app.Kill($true) }
+          }
+      - uses: actions/upload-artifact@v4
+        if: inputs.upload
+        with:
+          name: OrcaRipple-windows-x64-${{ github.sha }}
+          path: dist/OrcaRipple-*-windows-x64-setup.exe*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5
