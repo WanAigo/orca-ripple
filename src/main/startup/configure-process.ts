@@ -172,7 +172,8 @@ export function patchPackagedProcessPath(): void {
         join(home, '.opencode/bin'),
         join(home, '.vite-plus/bin'),
         join(home, '.grok/bin'),
-        join(home, '.minimax-code/bin')
+        join(home, '.minimax-code/bin'),
+        join(home, '.kimi-code/bin')
       )
     }
 
@@ -224,17 +225,17 @@ export function configureDevUserDataPath(isDev: boolean): void {
     return
   }
 
+  const overrideUserDataPath = process.env.ORCA_DEV_USER_DATA_PATH
+  if (isDev && overrideUserDataPath) {
+    // Why: run-electron-vite-dev.mjs resolves a per-worktree (or shared orca-dev) profile here; repros also pass isolated ones.
+    app.setPath('userData', overrideUserDataPath)
+    return
+  }
   if (process.platform === 'darwin') {
     app.setPath('userData', join(app.getPath('appData'), isDev ? 'OrcaPlus-dev' : 'OrcaPlus'))
     return
   }
   if (!isDev) {
-    return
-  }
-  const overrideUserDataPath = process.env.ORCA_DEV_USER_DATA_PATH
-  if (overrideUserDataPath) {
-    // Why: run-electron-vite-dev.mjs resolves a per-worktree (or shared orca-dev) profile here; repros also pass isolated ones.
-    app.setPath('userData', overrideUserDataPath)
     return
   }
   // Why: launches that bypass the dev runner still need a dev-only path, or they overwrite the packaged app's runtime pointer under userData and break the orca CLI.

@@ -1,12 +1,49 @@
 # OrcaRipple
 
-OrcaRipple 是基于 [Orca](https://github.com/stablyai/orca) 的独立社区分支。我们在日常开发中经常需要补充一段需求、调整发给智能体的指令，或者换一台电脑继续工作。除了改进聊天输入和本地备份，OrcaRipple 还会从本人反复提出的纠正和偏好中整理工作规则，由你决定哪些值得沿用。
+用一个桌面工作区管理代码、终端和多个 AI 助手。写需求时，**智能续写**让你从几种方向里挑一句接下去，**提示词增强**让你先看整段改写，再决定是否采用。
 
-**[OrcaRipple 1.4.327-fe403370](https://github.com/wangshuhang74/orca-ripple/releases/tag/v1.4.327-fe403370)**　[Windows x64 安装包](https://github.com/wangshuhang74/orca-ripple/releases/download/v1.4.327-fe403370/OrcaRipple-1.4.327-fe403370-windows-x64-setup.exe) · [macOS Apple 芯片安装包](https://github.com/wangshuhang74/orca-ripple/releases/download/v1.4.327-fe403370/OrcaRipple-1.4.327-fe403370-macos-arm64.dmg) · [所有版本](https://github.com/wangshuhang74/orca-ripple/releases)
+**[下载 Windows x64 安装包](https://github.com/WanAigo/orca-ripple/releases/download/v1.4.328-26a830a3/OrcaRipple-1.4.328-26a830a3-windows-x64-setup.exe)**　·　**[下载 macOS Apple 芯片安装包](https://github.com/WanAigo/orca-ripple/releases/download/v1.4.328-26a830a3/OrcaRipple-1.4.328-26a830a3-macos-arm64.dmg)**
+[版本说明与 SHA-256 校验文件](https://github.com/WanAigo/orca-ripple/releases/tag/v1.4.328-26a830a3) · [历史版本](https://github.com/WanAigo/orca-ripple/releases) · [English](README.en.md)
 
-本次修复了 Windows 仅安装 Codex 桌面版时，智能续写、提示词增强和跟随模型测速可能找不到 Codex 的问题。macOS 应用菜单显示 OrcaRipple，菜单栏使用单色鲸鱼图标。两端的应用图标沿用上游鲸鱼轮廓并加入两道细涟漪。
+## 第一次使用
 
-上游由 **stablyai** 维护，基线为 [v1.4.327](https://github.com/stablyai/orca/tree/v1.4.327)，对应提交 [`34283ef696c52425cdcc9b72a966585890ca8aef`](https://github.com/stablyai/orca/commit/34283ef696c52425cdcc9b72a966585890ca8aef)。本分支由 [wwsh704](https://gitee.com/wwsh704) 独立维护，与上游团队无官方隶属关系，版本、支持和发布由本项目负责。
+1. 核对下载文件的 SHA-256，安装并打开应用。Windows 安装包未签名，macOS 使用本地临时签名，未经 Apple 公证。详细步骤见下方「安装与升级」。
+2. 打开项目，新建对话。在「设置 → 聊天」中找到「智能续写」。本地 Codex 对话可跟随会话模型，也可以为续写和增强分别配置兼容 Chat Completions 的模型地址、名称和密钥。
+3. 打开智能续写，设置候选数量（1 至 10 条）。试着输入「请检查购物车的优惠券功能」，把光标留在末尾，完成输入法选字后稍停。
+
+## 智能续写
+
+候选出现时，第一条会高亮。输入框里的浅色文字预览了接下来要补写的内容。
+
+![输入草稿后出现三条续写候选，第一条高亮，建议列出边界情况](docs/readme/writing/first.png)
+
+按 `Tab` 切到下一条，按 `Shift + Tab` 返回上一条。这里选第二条，将检查范围缩小到退货后的优惠金额。按一次 `Enter` 把选中的文字写入草稿，按 `Esc` 收起候选。
+
+![按 Tab 后第二条高亮，草稿末尾同步预览退货后的金额校验](docs/readme/writing/second.png)
+
+## 提示词增强
+
+**选择改写方式。** 输入草稿后，单击输入框右上角的魔棒，选择「智能增强」或「需求分析」等策略。关闭智能续写后，仍可用魔棒改写整段草稿。
+
+![魔棒展开增强菜单，可选智能增强、需求分析和深度 Bug 修复等策略](docs/readme/writing/menu.png)
+
+**选择这一次带给模型的内容。** 右键单击魔棒，在「本次增强」里选择「智能」「仅草稿」或最近几条消息，按需指定规则，再点「增强草稿」。图中对话只有两条历史消息。生成中按 `Esc` 可以取消并保留原文。
+
+![本次增强的对话上下文下拉框，包含智能、仅草稿及最近一条或两条消息](docs/readme/writing/context.png)
+
+**对照原文，决定是否采纳。** 上方是增强预览，下方仍是原草稿。在输入框中按 `Enter` 或点「采纳改写」应用预览，按 `Esc` 或点「取消」放弃改写。
+
+![增强预览列出满减、叠加和部分退货三种测试场景，原草稿仍在下方](docs/readme/writing/preview.png)
+
+采纳后可以继续编辑、返回原文或重新生成。确认内容后再发送。
+
+![采纳后的输入框保留完整改写稿，右上角可返回原文或重新生成](docs/readme/writing/applied.png)
+
+截图来自隔离的桌面对话，使用示例项目和本机模拟模型。实际候选由所选模型生成。模型会收到草稿、选定规则和所选上下文，每条消息最多 2,000 字。续写按完整问答取用，增强最多取最近 20 条消息。重新生成还会附上上一版。
+
+## 项目来源
+
+上游由 **stablyai** 维护，基线为 [v1.4.328](https://github.com/stablyai/orca/tree/v1.4.328)，对应提交 [`4f816346f01766765b7f5898dac160e3fed0160a`](https://github.com/stablyai/orca/commit/4f816346f01766765b7f5898dac160e3fed0160a)。本分支由 [wwsh704](https://gitee.com/wwsh704) 独立维护，与上游团队无官方隶属关系，版本、支持和发布由本项目负责。
 
 ## AI 工作模式与自我进化
 
@@ -63,20 +100,6 @@ OrcaRipple 是基于 [Orca](https://github.com/stablyai/orca) 的独立社区分
 | 多次重复同一工作约定 | 工作区与本地会话历史   | 从历史中整理建议，经审核后按工作区或全局启用，也可停用、拒绝或查看 Skill 草稿 |
 | 更换开发电脑         | 本地项目与会话数据     | 创建加密快照，离线浏览档案，预览路径映射和冲突后选择性合并                    |
 
-## 续写与发送
-
-在设置中打开「智能续写」，将光标放在草稿末尾。候选出现后，可以先切换措辞，再决定是否写入。关闭自动续写后，仍能手动增强整段草稿。
-
-| 操作                         | 快捷键                                                  |
-| ---------------------------- | ------------------------------------------------------- |
-| 切换到下一条或上一条候选     | `Tab` 或 `Shift + Tab`                                  |
-| 把当前候选写入草稿，继续编辑 | `Enter`                                                 |
-| 收起候选                     | `Esc`                                                   |
-| 直接发送当前草稿             | 连按两次 `Enter`                                        |
-| 在末尾接受当前候选并发送     | macOS 用 `⌘ + Enter`，Windows 设计键位为 `Ctrl + Enter` |
-
-已经接受的文字会成为草稿的一部分。Windows 键位尚待实机验证。
-
 ## 首次使用 Claude
 
 首次启动 Claude 结构化会话或复制相关历史时，桌面端会询问是否下载 `@anthropic-ai/claude-agent-sdk` 0.3.346。确认后从 npm 官方仓库下载约 1.6 MB，核对 SHA512、解压并验证入口文件的 SHA256，保存在用户主目录下的 `.orcaripple/claude-sdk/0.3.346`。安装需系统 `tar`。安装器保留原始说明与许可，适用 [Anthropic 商业条款](https://www.anthropic.com/legal/commercial-terms)。Claude CLI 和服务认证需另行准备。
@@ -96,25 +119,25 @@ OrcaRipple 是基于 [Orca](https://github.com/stablyai/orca) 的独立社区分
 
 ## 安装与升级
 
-从 [GitHub Releases](https://github.com/wangshuhang74/orca-ripple/releases/tag/v1.4.327-fe403370) 下载完整安装包和对应的校验文件（[Windows SHA-256](https://github.com/wangshuhang74/orca-ripple/releases/download/v1.4.327-fe403370/OrcaRipple-1.4.327-fe403370-windows-x64-setup.exe.sha256) · [macOS SHA-256](https://github.com/wangshuhang74/orca-ripple/releases/download/v1.4.327-fe403370/OrcaRipple-1.4.327-fe403370-macos-arm64.dmg.sha256)）。应用内部版本仍为 1.4.327，文件名中的 `fe403370` 用于区分此次构建。升级前先备份，等待任务完成并退出旧版。
+从 [GitHub Releases](https://github.com/WanAigo/orca-ripple/releases/tag/v1.4.328-26a830a3) 下载完整安装包和对应的校验文件（[Windows SHA-256](https://github.com/WanAigo/orca-ripple/releases/download/v1.4.328-26a830a3/OrcaRipple-1.4.328-26a830a3-windows-x64-setup.exe.sha256) · [macOS SHA-256](https://github.com/WanAigo/orca-ripple/releases/download/v1.4.328-26a830a3/OrcaRipple-1.4.328-26a830a3-macos-arm64.dmg.sha256)）。应用内部版本仍为 1.4.328，文件名中的 `26a830a3` 用于区分此次构建。升级前先备份，等待任务完成并退出旧版。
 
 - Windows x64：在 PowerShell 中运行 `Get-FileHash -Algorithm SHA256 文件名`。核对一致后运行 EXE，按向导安装。安装包未签名。
-- macOS Apple 芯片：在下载目录运行 `shasum -a 256 -c OrcaRipple-1.4.327-fe403370-macos-arm64.dmg.sha256`。校验通过后打开 DMG，将 OrcaRipple 拖入「应用程序」。应用使用本地 ad hoc 签名，未经 Apple 公证。
+- macOS Apple 芯片：在下载目录运行 `shasum -a 256 -c OrcaRipple-1.4.328-26a830a3-macos-arm64.dmg.sha256`。校验通过后打开 DMG，将 OrcaRipple 拖入「应用程序」。应用使用本地 ad hoc 签名，未经 Apple 公证。
 
 升级前先备份并退出应用，核对发行说明中的数据格式和迁移要求。只替换同名的 OrcaRipple，保留原版 Orca 和原始数据，确认历史可正常打开后再清理旧副本。
 
-## 构建条件和验证进度
+## 从源码构建
 
 构建使用 Git 检出的源码和同一提交的锁文件。CLI 和桌面构建从 Git 读取提交号，请保留 `.git` 目录。开发基线使用 Node.js 24（至少 24.16.0）、pnpm 12.18.0、Bun 1.5.0、Python 3 和 Rust 1.101.0。macOS 需 Xcode 命令行工具，Windows x64 需 Visual Studio 2022 C++ 桌面开发工具、Windows SDK 和 Rust MSVC 工具链。
 
 ### 准备源码
 
 ```sh
-git clone https://github.com/wangshuhang74/orca-ripple.git
+git clone https://github.com/WanAigo/orca-ripple.git
 cd orca-ripple
 ```
 
-源码包含 235 个替代资源。智能体、浏览器和集成服务用字母标记区分，Bot 使用几何机器人头像。入门页使用界面示意动画，提示音为独立合成的短音效。文件路径延续上游命名以支持已有设置。仓库省略上游发布工作流和站点主体。终端样例保留控制序列，使用脱敏文本。会话解析与凭据测试使用合成数据。
+智能体、浏览器和集成服务用字母标记区分，Bot 使用几何机器人头像。入门页使用界面示意动画，提示音为独立合成的短音效。文件路径延续上游命名以支持已有设置。仓库省略上游发布工作流和站点主体。终端样例保留控制序列，使用脱敏文本。会话解析与凭据测试使用合成数据。
 
 跨版本测试需要上游 v1.4.199、v1.4.304 和 v1.4.326 标签，获取方式见[单元测试工作流](.github/workflows/unit-tests.yml)。在 macOS 上测试 WSL 退出钩子时，请将 Bash 5 放在 PATH 中的系统 Bash 之前。
 
@@ -142,13 +165,6 @@ node config/scripts/desktop-distribution/macos/build-mac-local.mjs dmg --arm64
 
 本地 Mac 构建沿用 `OrcaPlus.app` 的内部名称和数据目录，界面显示为 OrcaRipple。已安装开发版的用户请先备份，在隔离的测试账户中验证。Windows x64 用户可双击 `config\build-OrcaRipple-x64.cmd` 或运行 `pnpm run build:win:x64`，在构建目录用 `pnpm run verify:win:x64` 复验。Windows 启动器和智能体钩子要求 Windows 主机编译。详见 [Windows 构建与验收](docs/readme/OrcaRipple-Windows.md)。
 
-| 范围                    | 当前证据                                                                                                    | 待验证                           |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| macOS Apple Silicon     | 已验证 DMG、应用签名、进程启动、图标与菜单名称资源                                                          | Apple 公证、不同系统下菜单栏显示 |
-| Windows x64             | 已验证安装包内容、应用图标与写作服务，用户在 Windows 实机确认修复有效                                       | 更多系统版本、快捷键、备份恢复   |
-| Mac 与 Windows 双向迁移 | Mac 上使用合成 Windows 档案验证跨盘路径、项目冲突、历史去重、补全、分叉、重复导入及回滚，反向已检查路径转换 | Windows 落盘、两机互导与原生索引 |
-| 其他架构及 Linux        | 上游存在相应平台支持                                                                                        | 本分支尚未验收                   |
-
 ## 上游更新与反馈
 
 我们会跟踪 [Orca 发布记录](https://github.com/stablyai/orca/releases)，记录每次采用的标签和提交，在独立分支审查依赖、许可、配置格式与迁移差异。合入前复测聊天输入、原版并存、终端和历史恢复，发布时同步更新基线、验证矩阵及已知限制。
@@ -159,4 +175,4 @@ node config/scripts/desktop-distribution/macos/build-mac-local.mjs dmg --arm64
 
 Orca 上游版权声明为 `Copyright (c) 2026 Lovecast Inc.`。仓库根目录保留 [MPL-2.0](LICENSE)。既有 Orca 代码和已按 MIT 授权的分支修改保留 [MIT 许可](LICENSE-Orca)，再分发时请保留版权与许可全文。工作模式参考 Lauren Tan 的 [pstack](https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/pstack)，附[原始 MIT 许可](LICENSE-pstack)。
 
-macOS 和 Windows 默认图标沿用上游 [Orca](https://github.com/stablyai/orca/blob/v1.4.327/resources/logo.svg) 的鲸鱼轮廓，在下方加入两道细涟漪。矢量源文件提供[深色](resources/icon-source/orcaripple-dark.svg)和[浅色](resources/icon-source/orcaripple-light.svg)版本。部分资源路径保留上游命名，以兼容既有设置。各商标与品牌权利归原权利人所有。详见 [NOTICE](NOTICE) 和 [第三方许可清单](THIRD_PARTY_NOTICES.md)。
+macOS 和 Windows 默认图标沿用上游 [Orca](https://github.com/stablyai/orca/blob/v1.4.328/resources/logo.svg) 的鲸鱼轮廓，在下方加入两道细涟漪。矢量源文件提供[深色](resources/icon-source/orcaripple-dark.svg)和[浅色](resources/icon-source/orcaripple-light.svg)版本。部分资源路径保留上游命名，以兼容既有设置。各商标与品牌权利归原权利人所有。详见 [NOTICE](NOTICE) 和 [第三方许可清单](THIRD_PARTY_NOTICES.md)。

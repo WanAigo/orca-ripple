@@ -15,8 +15,14 @@ import {
   SelectItem
 } from '@/components/ui/select'
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
-import type { Mode, Options, Preferences } from '../../../../shared/orcaripple'
-import { usePreferences } from './use-writing'
+import {
+  candidateCount,
+  maxCandidates,
+  maxContextItems,
+  type Mode,
+  type Preferences
+} from '../../../../shared/orcaripple'
+import { usePreferences } from './use-writing-request'
 
 export function Choices({
   value,
@@ -44,37 +50,28 @@ export function Choices({
     </Select>
   )
 }
-export function WritingOptions({
+export function WritingRule({
   settings,
   value,
   change
 }: {
   settings: Preferences
-  value: Options
-  change: (options: Options) => void
+  value: string
+  change: (rule: string) => void
 }) {
   const t = useTranslate()
   return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 text-sm">
-      <span>{t('ripple.conversationContext', 'Conversation context')}</span>
-      <div className="flex justify-end">
-        <Choices
-          label={t('ripple.conversationContext', 'Conversation context')}
-          value={String(value.rounds)}
-          items={Array.from({ length: 21 }, (_, i) => [String(i), i ? `最近 ${i} 轮` : '仅草稿'])}
-          change={(v) => change({ ...value, rounds: Number(v) })}
-        />
-      </div>
+    <div className="flex items-center justify-between gap-4 text-sm">
       <span>{t('ripple.activeRules', 'Active rules')}</span>
       <div className="flex justify-end">
         <Choices
           label={t('ripple.activeRules', 'Active rules')}
-          value={value.rule || 'none'}
+          value={value || 'none'}
           items={[
             ['none', '不使用规则'],
             ...settings.rules.map((r): [string, string] => [r.id, r.name])
           ]}
-          change={(v) => change({ ...value, rule: v === 'none' ? '' : v })}
+          change={(v) => change(v === 'none' ? '' : v)}
         />
       </div>
     </div>
@@ -214,6 +211,15 @@ function WritingForm({ initial }: { initial: Preferences }) {
           onCheckedChange={(enabled) => void toggle(enabled)}
         />
       </div>
+      <div className="flex items-center justify-between gap-2 text-sm">
+        <span>{t('ripple.candidateCount', 'Completion count')}</span>
+        <Choices
+          label={t('ripple.candidateCount', 'Completion count')}
+          value={String(candidateCount(settings.candidateCount))}
+          items={Array.from({ length: maxCandidates }, (_, i) => [String(i + 1), `${i + 1} 条`])}
+          change={(v) => update({ candidateCount: Number(v) })}
+        />
+      </div>
       {(['predict', 'enhance'] as const).map((mode) => {
         const model = settings[mode]
         const label = mode === 'predict' ? '预判模型' : '增强模型'
@@ -300,10 +306,23 @@ function WritingForm({ initial }: { initial: Preferences }) {
       <p className="rounded-md bg-muted/50 px-3 py-2 text-settings-detail leading-relaxed text-muted-foreground">
         {t(
           'ripple.theModelReceivesYourDraft',
-          'The model receives your draft, selected rules and recent message pairs (up to 2,000 characters per message). Regeneration includes the previous version. Retention depends on the provider.'
+          'The model receives the draft, selected rules and up to 2,000 characters per message. Completion uses whole exchanges. Rewriting uses up to {{limit}} messages. Right-click the wand to choose how many. Regeneration includes the previous version. Retention depends on the provider.',
+          { limit: maxContextItems }
         )}
       </p>
-      <WritingOptions settings={settings} value={settings} change={update} />
+      <div className="flex items-center justify-between gap-4 text-sm">
+        <span>{t('ripple.conversationContext', 'Conversation context')}</span>
+        <Choices
+          label={t('ripple.conversationContext', 'Conversation context')}
+          value={String(settings.rounds)}
+          items={Array.from({ length: maxContextItems + 1 }, (_, i) => [
+            String(i),
+            i ? `最近 ${i} 轮` : '仅草稿'
+          ])}
+          change={(v) => update({ rounds: Number(v) })}
+        />
+      </div>
+      <WritingRule settings={settings} value={settings.rule} change={(rule) => update({ rule })} />
       <div className="space-y-2 border-t pt-3">
         <div className="flex items-center justify-between gap-2">
           <span className="font-medium">{t('ripple.ruleLibrary', 'Rule library')}</span>

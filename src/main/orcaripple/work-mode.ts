@@ -59,7 +59,7 @@ export function visibleRule(rule: WorkRule): boolean {
 }
 
 const engineering =
-  /代码|编程|故障|报错|修复|优化|实现|功能|开发|回归|验收|调试|构建|打包|重构|接口|页面|组件|测试|部署|编译|仓库|脚本|数据库|性能|系统设计|登录异常|异常退出|闪退|卡顿|新增|按钮|交互|样式|布局|前端|后端|服务端|客户端|依赖|联调|安装包|\b(?:bug|fix|debug|implement|test|refactor|build|api|repo|code|deploy|regression|crash|ui|ux|component|feature|database|function|compile|app|performance|frontend|backend|tests|testing|server|endpoint|css|typescript|python|javascript|swift|script|builds)\b/i
+  /\u4ee3\u7801|\u7f16\u7a0b|\u6545\u969c|\u62a5\u9519|\u4fee\u590d|\u4f18\u5316|\u5b9e\u73b0|\u529f\u80fd|\u5f00\u53d1|\u56de\u5f52|\u9a8c\u6536|\u8c03\u8bd5|\u6784\u5efa|\u6253\u5305|\u91cd\u6784|\u63a5\u53e3|\u9875\u9762|\u7ec4\u4ef6|\u6d4b\u8bd5|\u90e8\u7f72|\u7f16\u8bd1|\u4ed3\u5e93|\u811a\u672c|\u6570\u636e\u5e93|\u6027\u80fd|\u7cfb\u7edf\u8bbe\u8ba1|\u767b\u5f55\u5f02\u5e38|\u5f02\u5e38\u9000\u51fa|\u95ea\u9000|\u5361\u987f|\u65b0\u589e|\u6309\u94ae|\u4ea4\u4e92|\u6837\u5f0f|\u5e03\u5c40|\u524d\u7aef|\u540e\u7aef|\u670d\u52a1\u7aef|\u5ba2\u6237\u7aef|\u4f9d\u8d56|\u8054\u8c03|\u5b89\u88c5\u5305|\b(?:bug|fix|debug|implement|test|refactor|build|api|repo|code|deploy|regression|crash|ui|ux|component|feature|database|function|compile|app|performance|frontend|backend|tests|testing|server|endpoint|css|typescript|python|javascript|swift|script|builds)\b/i
 const verify =
   '编程任务先核对约束和真实入口。修复前复现问题，记录预期、实际和根因证据。修改后从同一入口回归并检查相关场景。交付时给出实际操作、结果与可复核证据，列明未验证项和原因，区分模拟与真实环境。'
 const enhance =
@@ -117,7 +117,7 @@ export function workContext(
   }
 }
 export function isCorrection(text: string): boolean {
-  return /又错|再次|怎么又|说过|说了|纠正|还是没|仍然|再犯|又没|漏了|别再|改回来|不是.+而是|again|still (?:wrong|missing)|already told/i.test(
+  return /\u53c8\u9519|\u518d\u6b21|\u600e\u4e48\u53c8|\u8bf4\u8fc7|\u8bf4\u4e86|\u7ea0\u6b63|\u8fd8\u662f\u6ca1|\u4ecd\u7136|\u518d\u72af|\u53c8\u6ca1|\u6f0f\u4e86|\u522b\u518d|\u6539\u56de\u6765|\u4e0d\u662f.+\u800c\u662f|again|still (?:wrong|missing)|already told/i.test(
     text
   )
 }

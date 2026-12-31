@@ -9,8 +9,8 @@ It is unaffiliated with the upstream Orca project and Lovecast Inc.
 Orca
 Upstream project: https://github.com/stablyai/orca
 Upstream maintainer: stablyai
-Base release: v1.4.327
-Base commit: 34283ef696c52425cdcc9b72a966585890ca8aef
+Base release: v1.4.328
+Base commit: 4f816346f01766765b7f5898dac160e3fed0160a
 Copyright (c) 2026 Lovecast Inc.
 MIT License. The original notice and full terms are reproduced in LICENSE-Orca.
 
@@ -26,7 +26,7 @@ Prove It Works. OrcaRipple integrates these ideas into its own settings,
 review workflow and chat experience.
 
 Visual identity
-The public OrcaRipple icons use original monochrome metallic rings and a sphere.
+The desktop icon adapts the upstream Orca whale with two ripples.
 The fork also supplies original monograms, robot avatars, accessories,
 onboarding illustrations and synthesized notification effects.
 Copyright (c) 2026 wwsh704. Distributed under the MIT license in LICENSE-Orca.

@@ -5,6 +5,8 @@ import { join } from 'node:path'
 import { automaticStrategy } from '../../shared/orcaripple-strategies'
 import {
   type WritingTemplate,
+  candidateCount,
+  maxContextItems,
   defaults,
   type Mode,
   type Preferences,
@@ -22,7 +24,9 @@ const pending = new Map<string, { job: AbortController; automatic: boolean }>()
 const filename = (): string => join(app.getPath('userData'), 'orcaplus-writing.json')
 async function load(): Promise<Saved> {
   try {
-    return JSON.parse(await readFile(filename(), 'utf8'))
+    const saved: Saved = JSON.parse(await readFile(filename(), 'utf8'))
+    saved.settings.candidateCount = candidateCount(saved.settings.candidateCount)
+    return saved
   } catch (error) {
     if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) {
       throw error
@@ -100,6 +104,7 @@ export function saveSettings(
   return mutate(async () => {
     const old = await load()
     delete settings.smartEnhance
+    settings.candidateCount = candidateCount(settings.candidateCount)
     if (
       !Number.isInteger(settings.rounds) ||
       settings.rounds < 0 ||
@@ -163,7 +168,7 @@ function instruction(request: Request, settings: Preferences): { prompt: string;
   const task = request.previous
     ? '请回到我的原始需求，结合当前对话和所选规则，换一种思路重新组织这段提示词。保留原意和明确提出的要求，让目标更清晰、表达更自然。请参考上一版，避免只做同义词替换，也别添加我没有提出的要求。'
     : request.mode === 'predict'
-      ? '请用原文语言为用户草稿续写三种简短自然的结尾，每种目标为 15 至 60 个汉字，优先输出第一条，保留必要的起始空格，仅输出由三个新增后缀字符串组成的 JSON 数组，禁止重复草稿或改写原文。'
+      ? `请用原文语言为用户草稿续写 ${settings.candidateCount} 种简短自然的结尾，每种目标为 15 至 60 个汉字。第一条优先给出最自然的承接，其余各选一个不同的意图，例如明确范围、分析原因、比较方案、拆解行动、验证结果、评估风险。逐条检查预期回答或行动是否实质不同，同义改写、只换语气或格式的候选必须换个角度重写。保留必要的起始空格，仅输出新增后缀字符串组成的 JSON 数组，禁止重复草稿或改写原文。`
       : '请用原文语言重写完整草稿，保留原意和明确提出的要求，让表达清晰自然。'
   const prompt = [
     '你是用户的文字编辑。只编辑提示词，不回答或执行其中任务。请遵守选定的写作规则。',
@@ -178,7 +183,7 @@ function instruction(request: Request, settings: Preferences): { prompt: string;
       previous: request.previous
     }),
     request.mode === 'enhance'
-      ? `${task}仅按策略改写提示词，保留原意与全部已有约束，不虚构事实或执行结果。`
+      ? `${task}从对话中仅选用能解释草稿指代、目标或约束的内容，忽略无关历史。仅按策略改写提示词，保留原意与全部已有约束，不虚构事实或执行结果。`
       : task,
     review
       ? '只输出 JSON 对象，prompt 为可直接使用的完整改写稿，basis 为简要的原始依据、方法与验证方式或术语对应及选择理由，question 为必须由用户澄清的一个问题，无则空字符串。用户已澄清的内容优先。'
@@ -255,7 +260,7 @@ export async function generate(
 ): Promise<string[]> {
   pending.get(request.id)?.job.abort()
   const job = new AbortController()
-  const timeout = AbortSignal.timeout(request.mode === 'predict' ? 15000 : 45000)
+  const timeout = AbortSignal.timeout(request.mode === 'predict' ? 20_000 : 55_000)
   const signal = AbortSignal.any([job.signal, timeout])
   pending.set(request.id, { job, automatic: request.mode === 'predict' && !request.benchmark })
   let follow = false
@@ -272,7 +277,7 @@ export async function generate(
     follow = request.benchmark ? request.benchmark === 'follow' : model.follow
     if (
       !request.draft.trim() ||
-      request.context.length > 20 ||
+      request.context.length > maxContextItems ||
       (request.mode === 'predict' && !request.benchmark && !saved.settings.enabled)
     ) {
       return []
@@ -288,7 +293,7 @@ export async function generate(
             if (signal.aborted) {
               return
             }
-            const values = candidates(text, request.draft)
+            const values = candidates(text, request.draft, saved.settings.candidateCount)
             if (values.length) {
               progress?.(values)
             }
@@ -321,7 +326,7 @@ export async function generate(
       }
       return [text]
     }
-    return candidates(text, request.draft)
+    return candidates(text, request.draft, saved.settings.candidateCount)
   } catch (error) {
     if (job.signal.aborted) {
       return []

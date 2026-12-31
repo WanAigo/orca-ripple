@@ -3,7 +3,23 @@ import type { NativeChatMessage } from './native-chat/native-chat-types'
 export type Mode = 'predict' | 'enhance'
 export type Model = { follow: boolean; url: string; name: string; hasKey: boolean }
 export type Options = { rounds: number; rule: string }
+export type EnhancementOptions = { messageCount: number | 'smart'; rule: string }
+export const maxCandidates = 10
+export const maxContextItems = 20
+export function candidateKey(text: string): string {
+  return text
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/gu, ' ')
+    .replace(/[，。！？、,.!?]+$/u, '')
+}
+export function candidateCount(value?: number): number {
+  return value !== undefined && Number.isInteger(value) && value >= 1 && value <= maxCandidates
+    ? value
+    : 5
+}
 export type Preferences = Options & {
+  candidateCount?: number
   smartEnhance?: boolean
   enabled: boolean
   rules: { id: string; name: string; text: string }[]
@@ -12,6 +28,7 @@ export type Preferences = Options & {
 }
 export const defaults: Preferences = {
   enabled: true,
+  candidateCount: candidateCount(),
   rounds: 5,
   rule: '',
   rules: [],
@@ -29,7 +46,7 @@ export type Request = {
   benchmark?: Mode | 'follow'
   previous?: string
   rule: string
-  context: { question: string; answer: string }[]
+  context: Round[] | ContextMessage[]
 }
 export type WritingApi = {
   templates(): Promise<WritingTemplate[]>
@@ -39,13 +56,11 @@ export type WritingApi = {
   generate(request: Request, progress?: (values: string[]) => void): Promise<string[]>
   cancel(id: string): void
 }
-export function recentRounds(
-  messages: readonly NativeChatMessage[],
-  limit: number
-): Request['context'] {
-  const pairs: Request['context'] = []
-  let answer = ''
-  for (let i = messages.length - 1; i >= 0 && pairs.length < limit; i--) {
+type Round = { question: string; answer: string }
+type ContextMessage = { role: 'user' | 'assistant'; text: string }
+
+function* dialogue(messages: readonly NativeChatMessage[]): Generator<ContextMessage> {
+  for (let i = messages.length - 1; i >= 0; i--) {
     const message = messages[i]!
     if (message.role !== 'user' && message.role !== 'assistant') {
       continue
@@ -56,13 +71,40 @@ export function recentRounds(
       )
       .join('\n')
       .trim()
-    if (message.role === 'assistant') {
+    yield { role: message.role, text: text.slice(0, 2000) }
+  }
+}
+
+export function recentMessages(messages: readonly NativeChatMessage[]): ContextMessage[] {
+  const result: ContextMessage[] = []
+  for (const message of dialogue(messages)) {
+    if (message.text) {
+      result.unshift(message)
+      if (result.length === maxContextItems) {
+        break
+      }
+    }
+  }
+  return result
+}
+
+export function recentRounds(messages: readonly NativeChatMessage[], limit: number): Round[] {
+  const pairs: Round[] = []
+  let answer = ''
+  if (!limit) {
+    return pairs
+  }
+  for (const { role, text } of dialogue(messages)) {
+    if (role === 'assistant') {
       if (text) {
         answer = `${text}\n${answer}`.trim().slice(0, 2000)
       }
     } else {
       if (answer && text) {
-        pairs.unshift({ question: text.slice(0, 2000), answer })
+        pairs.unshift({ question: text, answer })
+        if (pairs.length === limit) {
+          break
+        }
       }
       answer = ''
     }

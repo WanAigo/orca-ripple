@@ -1,20 +1,27 @@
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { PickerListbox } from '../native-chat/composer/pickers/NativeChatPickerParts'
 import { Loader2, RotateCcw, Undo2, WandSparkles } from 'lucide-react'
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
 import { EnhanceMenu } from './EnhanceMenu'
-import { Action, WritingOptions } from './WritingSettings'
-import type { Options } from '../../../../shared/orcaripple'
+import { Action, Choices, WritingRule } from './WritingSettings'
+import type { EnhancementOptions } from '../../../../shared/orcaripple'
 import type { useWriting } from './use-writing'
 
 type Writing = ReturnType<typeof useWriting>
 function WritingControls({ writing: w }: { writing: Writing }) {
   const t = useTranslate()
-  const [override, setOverride] = useState<Options>()
+  const [override, setOverride] = useState<EnhancementOptions>()
+  const cancel = useRef<HTMLButtonElement>(null)
+  useLayoutEffect(() => {
+    if (w.busy) {
+      cancel.current?.focus({ preventScroll: true })
+    }
+  }, [w.busy])
   if (!w.prefs) {
     return null
   }
@@ -25,7 +32,23 @@ function WritingControls({ writing: w }: { writing: Writing }) {
       onContextMenu={(event) => event.stopPropagation()}
     >
       {w.busy ? (
-        <Loader2 className="m-1.5 size-3.5 animate-spin motion-reduce:animate-none" />
+        <Button
+          ref={cancel}
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          aria-label={t('ripple.cancelEnhancement', 'Cancel rewrite')}
+          onClick={w.cancelEnhancement}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && !event.nativeEvent.isComposing) {
+              event.preventDefault()
+              event.stopPropagation()
+              w.cancelEnhancement()
+            }
+          }}
+        >
+          <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" />
+        </Button>
       ) : w.preview ? null : w.version ? (
         <>
           <Action label={t('ripple.returnToOriginal', 'Return to original')} click={w.restore}>
@@ -54,7 +77,7 @@ function WritingControls({ writing: w }: { writing: Writing }) {
                 e.preventDefault()
                 e.stopPropagation()
                 if (w.prefs) {
-                  setOverride({ rule: w.prefs.rule, rounds: w.prefs.rounds })
+                  setOverride({ rule: w.prefs.rule, messageCount: 'smart' })
                 }
               }}
             >
@@ -79,7 +102,33 @@ function WritingControls({ writing: w }: { writing: Writing }) {
                 <WandSparkles className="size-4 text-muted-foreground" />
                 {t('ripple.rewriteOptions', 'Rewrite options')}
               </div>
-              <WritingOptions settings={w.prefs} value={override} change={setOverride} />
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <span>{t('ripple.conversationContext', 'Conversation context')}</span>
+                <Choices
+                  label={t('ripple.conversationContext', 'Conversation context')}
+                  value={String(
+                    override.messageCount === 'smart'
+                      ? 'smart'
+                      : Math.min(override.messageCount, w.messageCount)
+                  )}
+                  items={[
+                    ['smart', '智能'],
+                    ['0', '仅草稿'],
+                    ...Array.from({ length: w.messageCount }, (_, i): [string, string] => [
+                      String(i + 1),
+                      `最近 ${i + 1} 条`
+                    ])
+                  ]}
+                  change={(v) =>
+                    setOverride({ ...override, messageCount: v === 'smart' ? 'smart' : Number(v) })
+                  }
+                />
+              </div>
+              <WritingRule
+                settings={w.prefs}
+                value={override.rule}
+                change={(rule) => setOverride({ ...override, rule })}
+              />
               <div className="flex items-center justify-between gap-2 border-t pt-3">
                 <span className="text-xs text-muted-foreground">
                   {t('ripple.applyOnce', 'Apply once')}
@@ -145,7 +194,14 @@ export function Status({ writing: w }: { writing: Writing }) {
       className="pointer-events-none flex w-max max-w-full items-center gap-1.5 px-1.5 py-1 text-xs text-chat-foreground-faint"
       data-writing-status=""
     >
-      {w.busy ? t('ripple.rewritingTheEntireDraft', 'Rewriting the entire draft…') : w.feedback}
+      {w.busy ? (
+        <>
+          {t('ripple.rewritingTheEntireDraft', 'Rewriting the entire draft…')}{' '}
+          <ShortcutKeyCombo keys={['Esc']} size="compact" /> {t('ripple.cancel', 'Cancel')}
+        </>
+      ) : (
+        w.feedback
+      )}
     </div>
   )
 }
@@ -159,7 +215,7 @@ function EnhancementReview({ writing: w }: { writing: Writing }) {
   return (
     <div
       data-writing-options=""
-      className="scrollbar-sleek absolute inset-x-0 bottom-full z-20 mb-2 max-h-[35vh] space-y-2 overflow-y-auto rounded-xl border bg-popover p-3 text-sm text-popover-foreground shadow-floating"
+      className="space-y-2 p-2 text-sm"
       onKeyDown={(event) => event.stopPropagation()}
     >
       <div className="flex items-center justify-between gap-2">
@@ -213,57 +269,74 @@ function EnhancementReview({ writing: w }: { writing: Writing }) {
 
 export function OptionsPanel({ writing: w }: { writing: Writing }) {
   const t = useTranslate()
+  const id = useId()
   if (w.preview && !w.busy) {
-    return <EnhancementReview key={w.preview.request.id} writing={w} />
+    return (
+      <PickerListbox id={id} role="region" maxHeight="35vh">
+        <EnhancementReview key={w.preview.request.id} writing={w} />
+      </PickerListbox>
+    )
   }
   const pending = w.nativePending || w.predicting
   if (w.menuOpen || (!pending && !w.suffix)) {
     return null
   }
   return (
-    <div
-      data-writing-options=""
-      className="scrollbar-sleek absolute inset-x-0 bottom-full z-20 mb-2 max-h-[35vh] overflow-y-auto rounded-xl border bg-popover p-1 text-popover-foreground shadow-floating"
-    >
-      <div
-        role="status"
-        className="flex flex-wrap items-center gap-1.5 px-2 py-1 text-xs text-muted-foreground"
-      >
-        {pending && <Loader2 className="size-3 animate-spin motion-reduce:animate-none" />}
-        {pending ? t('ripple.completing', 'Completing…') : t('ripple.complete', 'Complete')}
-        {w.suffix && (
-          <>
-            <span className="flex-1" />
-            {w.options.length > 1 && (
-              <>
-                <ShortcutKeyCombo keys={['Tab']} size="compact" />
-                {t('ripple.switch', 'Switch')}
-              </>
-            )}
-            <ShortcutKeyCombo keys={['Enter']} size="compact" />
-            {t('ripple.accept', 'Accept')}
-          </>
-        )}
-      </div>
-      {w.options.map((text, position) => (
-        <Button
-          key={position}
-          type="button"
-          variant="ghost"
-          tabIndex={-1}
-          data-writing-option=""
-          data-current={position === w.index}
-          aria-pressed={position === w.index}
-          className="h-auto w-full justify-start gap-2 px-2 py-1.5 text-left text-sm font-normal whitespace-normal data-[current=true]:bg-accent data-[current=true]:ring-1 data-[current=true]:ring-inset data-[current=true]:ring-ring"
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={() => w.select(position)}
+    <PickerListbox id={id}>
+      <div data-writing-options="">
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-1.5 px-2 py-1 text-xs text-muted-foreground"
         >
-          <span className="text-xs text-muted-foreground tabular-nums">{position + 1}</span>
-          <span className="line-clamp-2 wrap-anywhere">{text}</span>
-        </Button>
-      ))}
-    </div>
+          {pending && <Loader2 className="size-3 animate-spin motion-reduce:animate-none" />}
+          {pending ? t('ripple.completing', 'Completing…') : t('ripple.complete', 'Complete')}
+          {w.suffix && (
+            <>
+              <span className="flex-1" />
+              {w.options.length > 1 && (
+                <>
+                  <ShortcutKeyCombo keys={['Tab']} size="compact" />
+                  {t('ripple.switch', 'Switch')}
+                </>
+              )}
+              <ShortcutKeyCombo keys={['Enter']} size="compact" />
+              {t('ripple.accept', 'Accept')}
+            </>
+          )}
+        </div>
+        <div className="scrollbar-sleek h-45 overflow-y-auto empty:hidden">
+          {w.options.map((text, position) => (
+            <div
+              key={position}
+              data-current={position === w.index}
+              className="rounded-md data-[current=true]:bg-accent data-[current=true]:ring-1 data-[current=true]:ring-inset data-[current=true]:ring-ring"
+            >
+              <Button
+                ref={position === w.index ? revealOption : undefined}
+                type="button"
+                variant="ghost"
+                tabIndex={-1}
+                data-writing-option=""
+                data-current={position === w.index}
+                role="option"
+                aria-selected={position === w.index}
+                className="flex h-9 w-full justify-start text-left"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => w.select(position)}
+              >
+                <span className="text-xs text-muted-foreground tabular-nums">{position + 1}</span>
+                <span className="truncate">{text}</span>
+              </Button>
+            </div>
+          ))}
+        </div>
+      </div>
+    </PickerListbox>
   )
+}
+
+function revealOption(node: HTMLButtonElement | null) {
+  node?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
 }
 
 export function Surface({

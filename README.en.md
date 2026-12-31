@@ -1,14 +1,14 @@
 # OrcaRipple
 
-[中文说明](README.md) · [Upstream Orca v1.4.327](https://github.com/stablyai/orca/releases/tag/v1.4.327)
+[中文说明](README.md) · [Upstream Orca v1.4.328](https://github.com/stablyai/orca/releases/tag/v1.4.328)
 
 OrcaRipple is an independent community fork of Orca maintained by wwsh704. It adds draft completions, prompt editing, configurable work modes, send shortcuts and encrypted local backups. It has no official affiliation with stablyai or Lovecast Inc.
 
-## [OrcaRipple 1.4.327-fe403370](https://github.com/wangshuhang74/orca-ripple/releases/tag/v1.4.327-fe403370)
+## [OrcaRipple 1.4.328-26a830a3](https://github.com/WanAigo/orca-ripple/releases/tag/v1.4.328-26a830a3)
 
-[Windows x64](https://github.com/wangshuhang74/orca-ripple/releases/download/v1.4.327-fe403370/OrcaRipple-1.4.327-fe403370-windows-x64-setup.exe) · [macOS Apple silicon](https://github.com/wangshuhang74/orca-ripple/releases/download/v1.4.327-fe403370/OrcaRipple-1.4.327-fe403370-macos-arm64.dmg) · [Checksums and installation notes](https://github.com/wangshuhang74/orca-ripple/releases/tag/v1.4.327-fe403370)
+[Windows x64](https://github.com/WanAigo/orca-ripple/releases/download/v1.4.328-26a830a3/OrcaRipple-1.4.328-26a830a3-windows-x64-setup.exe) · [macOS Apple silicon](https://github.com/WanAigo/orca-ripple/releases/download/v1.4.328-26a830a3/OrcaRipple-1.4.328-26a830a3-macos-arm64.dmg) · [Checksums and installation notes](https://github.com/WanAigo/orca-ripple/releases/tag/v1.4.328-26a830a3)
 
-This build fixes Codex discovery for completions, prompt editing and model benchmarks on Windows with only the Codex desktop app installed. Both platforms use the upstream whale silhouette with two ripples. The macOS app menu shows OrcaRipple and the menu bar uses a monochrome whale.
+This build adds adjustable completion lists and per-request context selection for prompt rewrites. Both platforms use the upstream whale silhouette with two ripples. The macOS app menu shows OrcaRipple and the menu bar uses a monochrome whale.
 
 ## Build and use
 
@@ -24,4 +24,4 @@ See the [Windows x64 guide](docs/readme/OrcaRipple-Windows.md) for native prereq
 
 ## Attribution and feedback
 
-The repository includes the [MPL 2.0 text](LICENSE), the [MIT license for Orca](LICENSE-Orca) by Lovecast Inc. and the [MIT license for pstack](LICENSE-pstack) by Lauren Tan. See [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md) for attribution and binary distribution requirements. Report issues with the platform, version and sanitized reproduction steps on [GitHub](https://github.com/wangshuhang74/orca-ripple/issues) or [Gitee](https://gitee.com/wwsh704/orca-ripple/issues).
+The repository includes the [MPL 2.0 text](LICENSE), the [MIT license for Orca](LICENSE-Orca) by Lovecast Inc. and the [MIT license for pstack](LICENSE-pstack) by Lauren Tan. See [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md) for attribution and binary distribution requirements. Report issues with the platform, version and sanitized reproduction steps on [GitHub](https://github.com/WanAigo/orca-ripple/issues) or [Gitee](https://gitee.com/wwsh704/orca-ripple/issues).

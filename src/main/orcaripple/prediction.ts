@@ -1,5 +1,7 @@
+import { candidateCount, candidateKey } from '../../shared/orcaripple'
+
 export type Stream = (prefix: string) => void
-export function candidates(raw: string, draft: string): string[] {
+export function candidates(raw: string, draft: string, count?: number): string[] {
   const text = raw.trimStart().replace(/^```(?:json|text)?\s*\n?/, '')
   const items: string[] = []
   if (text.startsWith('[')) {
@@ -14,10 +16,15 @@ export function candidates(raw: string, draft: string): string[] {
   } else if (text && !text.startsWith('`')) {
     items.push(...text.split('\n').map((s) => s.replace(/^\s*(?:[-*]|\d+[.、])\s*/, '')))
   }
-  const suffixes = items.map((s) => (s.startsWith(draft) ? s.slice(draft.length) : s))
-  return [
-    ...new Set(suffixes.filter((s) => s.trim() && s.length <= 300 && !draft.startsWith(s)))
-  ].slice(0, 5)
+  const unique = new Map<string, string>()
+  for (const item of items) {
+    const suffix = item.startsWith(draft) ? item.slice(draft.length) : item
+    const key = candidateKey(suffix)
+    if (key && suffix.length <= 300 && !draft.startsWith(suffix) && !unique.has(key)) {
+      unique.set(key, suffix)
+    }
+  }
+  return [...unique.values()].slice(0, candidateCount(count))
 }
 export async function readStream(response: Response, stream: Stream): Promise<string> {
   if (!response.body) {

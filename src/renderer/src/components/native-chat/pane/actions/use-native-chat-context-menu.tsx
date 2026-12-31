@@ -38,6 +38,7 @@ import { NativeChatSelectionQuote } from '../../selection-quotes/NativeChatSelec
 import { NativeChatPaneMenuItems } from './NativeChatPaneMenuItems'
 import { NativeChatStructuredPaneMenuItems } from './NativeChatStructuredPaneMenuItems'
 import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
+import { isPaneHeaderButtonsTarget } from '@/components/pane-header/PaneHeaderButtons'
 import { AgentSessionContextCopyMenuItem } from '@/components/terminal-pane/clipboard/AgentSessionContextCopyMenuItem'
 import {
   noNativeChatContextMenuTarget,
@@ -182,7 +183,10 @@ export function useNativeChatContextMenu({
 
   const onContextMenuCapture = useCallback(
     (event: React.MouseEvent<HTMLElement>) => {
-      if (event.target instanceof Element && event.target.closest('[data-writing-controls]')) {
+      if (
+        isPaneHeaderButtonsTarget(event.target) ||
+        (event.target instanceof Element && event.target.closest('[data-writing-controls]'))
+      ) {
         return
       }
       event.stopPropagation()

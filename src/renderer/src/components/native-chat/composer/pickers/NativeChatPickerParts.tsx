@@ -30,10 +30,12 @@ export function PickerStatus({
 
 export function PickerListbox({
   id,
+  role = 'listbox',
   maxHeight = 'calc(var(--spacing) * 72)',
   children
 }: {
   id: string
+  role?: 'listbox' | 'region'
   maxHeight?: string
   children: React.ReactNode
 }): React.JSX.Element {
@@ -107,7 +109,7 @@ export function PickerListbox({
           <div
             ref={listbox}
             id={id}
-            role="listbox"
+            role={role}
             data-focus-behavior="composer-suggestions"
             className={`scrollbar-sleek fixed left-0 top-0 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-floating ${inOverlay ? 'z-[70]' : 'z-50'}`}
           >

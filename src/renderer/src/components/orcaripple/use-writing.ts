@@ -1,14 +1,15 @@
+import { useWritingRequest, usePreferences } from './use-writing-request'
 import { useWritingFocus } from './use-writing-focus'
 import { flushSync } from 'react-dom'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { nativeChatSendShortcut } from '../../../../shared/native-chat/input/composer/native-chat-send-shortcut'
 import type { AgentSessionPromptSuggestion } from '../../../../shared/agent-session/agent-session-wire'
 import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import {
-  recentRounds,
-  type Options,
-  type Preferences,
+  candidateCount,
+  candidateKey,
+  type EnhancementOptions,
   type Request
 } from '../../../../shared/orcaripple'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
@@ -24,27 +25,6 @@ export type WritingSource = {
   lock: (busy: boolean) => void
   replace: (value: string) => void
 }
-export function usePreferences() {
-  const [prefs, setPrefs] = useState<Preferences>()
-  useEffect(() => {
-    let live = true
-    const reload = () => {
-      void window.api?.writing?.load().then((value) => {
-        if (live) {
-          setPrefs(value)
-        }
-      })
-    }
-    reload()
-    window.addEventListener('orcaripple-settings', reload)
-    return () => {
-      live = false
-      window.removeEventListener('orcaripple-settings', reload)
-    }
-  }, [])
-  return prefs
-}
-
 let lastLocalModel = ''
 export function currentWritingModel(): string {
   return lastLocalModel
@@ -83,13 +63,13 @@ export function useWriting(
   const active = !!source?.visible
   const selected = source?.localCodex ? model : ''
   const configuration = useMemo(() => JSON.stringify({ ...prefs, enabled: undefined }), [prefs])
-  const messages = source?.messages
-  const rounds = prefs?.rounds ?? 5
-  const context = useMemo(
-    () => (active && messages ? recentRounds(messages, rounds) : []),
-    [active, messages, rounds]
+  const count = candidateCount(prefs?.candidateCount)
+  const { createRequest, contextVersion, messageCount } = useWritingRequest(
+    active ? source?.messages : undefined,
+    prefs,
+    selected,
+    draft
   )
-  const contextVersion = useMemo(() => JSON.stringify(context), [context])
   const cache = useRef<string[]>([])
   useLayoutEffect(() => {
     if (active) {
@@ -155,14 +135,6 @@ export function useWriting(
       cancelEnhancement()
     }
   }, [draft, inspect, dismiss, cancelEnhancement])
-  const createRequest = useLatestHandler((mode: Request['mode'], options: Options): Request => ({
-    mode,
-    id: createNonSecureContextUuid(),
-    model: selected,
-    draft,
-    rule: options.rule,
-    context: options.rounds === rounds ? context : recentRounds(messages ?? [], options.rounds)
-  }))
   const busy = source?.busy ?? false
   const eligible = active && available && !composing && !!draft.trim() && !busy
   const predict = eligible && paused?.draft !== draft && !version
@@ -180,8 +152,8 @@ export function useWriting(
     const matches = cache.current
       .filter((text) => text.startsWith(draft) && text.length > draft.length)
       .map((text) => text.slice(draft.length))
-      .slice(0, 3)
-    if (matches.length === 3) {
+      .slice(0, count)
+    if (matches.length === count) {
       setCandidates(matches)
       setIndex(0)
       return dismiss
@@ -194,7 +166,7 @@ export function useWriting(
         setFeedback('当前会话无法跟随，请设置预判模型')
         return
       }
-      const request = createRequest('predict', prefs)
+      const request = createRequest('predict')
       prediction.current = request.id
       setPredicting(true)
       void window.api.writing
@@ -237,7 +209,19 @@ export function useWriting(
       clearTimeout(timer)
       dismiss()
     }
-  }, [predict, scope, model, selected, prefs, contextVersion, draft, createRequest, dismiss, ref])
+  }, [
+    predict,
+    scope,
+    model,
+    selected,
+    prefs,
+    count,
+    contextVersion,
+    draft,
+    createRequest,
+    dismiss,
+    ref
+  ])
   const combined = candidates.slice()
   if (nativeSuffix && nativePosition !== undefined) {
     const duplicate = combined.indexOf(nativeSuffix)
@@ -249,13 +233,14 @@ export function useWriting(
     }
   }
   const options =
-    focused && predict && !editingMiddle
+    focused && predict && !editingMiddle && !menuOpen
       ? combined
           .filter(
             (text, position) =>
-              text.trim() && combined.findIndex((item) => item.trim() === text.trim()) === position
+              text.trim() &&
+              combined.findIndex((item) => candidateKey(item) === candidateKey(text)) === position
           )
-          .slice(0, 3)
+          .slice(0, count)
       : []
   const selectedIndex = Math.min(index, Math.max(0, options.length - 1))
   const suffix = options[selectedIndex]
@@ -399,7 +384,7 @@ export function useWriting(
     return true
   }
   async function enhance(
-    options?: Options,
+    options?: EnhancementOptions,
     strategy?: string,
     clarification?: string
   ): Promise<void> {
@@ -420,6 +405,7 @@ export function useWriting(
       return
     }
     const prior = preview ?? version
+    setMenuOpen(false)
     const request = prior
       ? {
           ...prior.request,
@@ -430,7 +416,7 @@ export function useWriting(
             .join('\n')
             .slice(-6000)
         }
-      : { ...createRequest('enhance', options ?? prefs), strategy }
+      : { ...createRequest('enhance', options), strategy }
     enhancement.current = request.id
     source.lock(true)
     try {
@@ -458,6 +444,15 @@ export function useWriting(
   }
   return {
     prefs,
+    messageCount,
+    cancelEnhancement: () => {
+      cancelEnhancement()
+      requestAnimationFrame(() => {
+        if (ref.current?.value === draft && document.activeElement === document.body) {
+          ref.current.focus()
+        }
+      })
+    },
     preview,
     acceptPreview,
     cancelPreview: () => setPreview(undefined),
